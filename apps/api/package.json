@@ -1,0 +1,27 @@
+{
+  "name": "@receipt-ai/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fastify + TypeScript API: auth, expenses, LLM parsing.",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsup",
+    "start": "node dist/server.js",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@receipt-ai/shared": "workspace:^",
+    "fastify": "^5.12.8",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^6",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  },
+  "type": "module"
+}
