@@ -32,7 +32,7 @@ export const EXPENSE_SOURCES = [
 export const ExpenseSourceSchema = z.enum(EXPENSE_SOURCES);
 export type ExpenseSource = z.infer<typeof ExpenseSourceSchema>;
 
-/** ISO 4217 code, e.g. INR, AED. */
+/**  e.g. INR, AED. */
 export const CurrencySchema = z
   .string()
   .length(3)
