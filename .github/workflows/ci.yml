@@ -13,6 +13,18 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: receipt_ai
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U ci" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/receipt_ai
     steps:
       - uses: actions/checkout@v4
       - run: corepack enable
@@ -21,6 +33,8 @@ jobs:
           node-version-file: .nvmrc
           cache: yarn
       - run: yarn install --immutable
+      - run: yarn workspace @receipt-ai/api db:generate
+      - run: yarn workspace @receipt-ai/api db:deploy
       - run: yarn lint
       - run: yarn format:check
       - run: yarn typecheck

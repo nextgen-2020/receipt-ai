@@ -1,0 +1,46 @@
+// The database blueprint. `yarn db:migrate` turns changes here into SQL migrations.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  /// Stored lowercased by the API, so "A@x.com" and "a@x.com" are the same account.
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  expenses     Expense[]
+
+  @@map("users")
+}
+
+model Expense {
+  id       String  @id @default(uuid()) @db.Uuid
+  userId   String  @map("user_id") @db.Uuid
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Decimal, not float: 0.1 + 0.2 must equal 0.3 when adding up money.
+  amount   Decimal @db.Decimal(12, 2)
+  currency String  @db.Char(3)
+  merchant String?
+  /// The day the money was spent (no time or timezone).
+  date     DateTime @db.Date
+  /// One of CATEGORIES in @receipt-ai/shared; checked by the API.
+  category String
+  /// One of EXPENSE_SOURCES in @receipt-ai/shared; checked by the API.
+  source   String
+  note     String?
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  /// The expense list is always "my expenses, newest first".
+  @@index([userId, date(sort: Desc)])
+  @@map("expenses")
+}

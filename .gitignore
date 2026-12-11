@@ -9,3 +9,6 @@ coverage/
 !.yarn/patches
 !.yarn/releases
 *.log
+
+# Prisma client, rebuilt by `yarn db:generate`
+apps/api/src/generated/
