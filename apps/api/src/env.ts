@@ -6,6 +6,10 @@ const EnvSchema = z.object({
   HOST: z.string().default('0.0.0.0'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  /** Signs login tokens. Anyone who has it can log in as any user, so keep it out of git. */
+  JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
+  /** How long a login lasts, e.g. "7d", "12h". */
+  JWT_EXPIRES_IN: z.string().default('7d'),
 });
 export type Env = z.infer<typeof EnvSchema>;
 
