@@ -68,3 +68,74 @@ export const ParseExpenseRequestSchema = z
     message: 'Provide text or imageBase64',
   });
 export type ParseExpenseRequest = z.infer<typeof ParseExpenseRequestSchema>;
+
+/** Money: positive, at most 2 decimal places, fits the DECIMAL(12,2) column. */
+export const AmountSchema = z
+  .number('Amount must be a number')
+  .positive('Amount must be more than 0')
+  .multipleOf(0.01, 'Amount can have at most 2 decimal places')
+  .max(9_999_999_999.99, 'Amount is too large');
+
+/** A real calendar day as YYYY-MM-DD (2026-02-30 is rejected). */
+export const DateOnlySchema = z.iso.date('Date must be YYYY-MM-DD');
+
+/** POST /expenses: what the app sends after the confirm screen (or the manual form). */
+export const CreateExpenseSchema = z.object({
+  amount: AmountSchema,
+  currency: CurrencySchema,
+  merchant: z.string().trim().min(1).max(200).nullable().default(null),
+  date: DateOnlySchema,
+  category: CategorySchema,
+  source: ExpenseSourceSchema.default('manual'),
+  note: z.string().trim().max(500).nullable().default(null),
+});
+export type CreateExpense = z.input<typeof CreateExpenseSchema>;
+
+/** PATCH /expenses/:id: change any of these; where it came from (`source`) stays fixed. */
+export const UpdateExpenseSchema = z
+  .object({
+    amount: AmountSchema,
+    currency: CurrencySchema,
+    merchant: z.string().trim().min(1).max(200).nullable(),
+    date: DateOnlySchema,
+    category: CategorySchema,
+    note: z.string().trim().max(500).nullable(),
+  })
+  .partial()
+  .refine((u) => Object.keys(u).length > 0, { message: 'Nothing to update' });
+export type UpdateExpense = z.infer<typeof UpdateExpenseSchema>;
+
+/** An expense as the API returns it. */
+export const ExpenseSchema = z.object({
+  id: z.uuid(),
+  amount: z.number(),
+  currency: z.string(),
+  merchant: z.string().nullable(),
+  date: DateOnlySchema,
+  category: CategorySchema,
+  source: ExpenseSourceSchema,
+  note: z.string().nullable(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+export type Expense = z.infer<typeof ExpenseSchema>;
+
+/** GET /expenses query: newest first, optional filters, page by page. */
+export const ListExpensesQuerySchema = z
+  .object({
+    from: DateOnlySchema.optional(),
+    to: DateOnlySchema.optional(),
+    category: CategorySchema.optional(),
+    limit: z.coerce.number().int().min(1).max(100).default(50),
+    /** `nextCursor` from the previous page. */
+    cursor: z.uuid('Invalid cursor').optional(),
+  })
+  .refine((q) => !q.from || !q.to || q.from <= q.to, { message: '`from` must be before `to`' });
+export type ListExpensesQuery = z.input<typeof ListExpensesQuerySchema>;
+
+export const ExpenseListSchema = z.object({
+  items: z.array(ExpenseSchema),
+  /** Pass as `cursor` to get the next page; null when there are no more. */
+  nextCursor: z.uuid().nullable(),
+});
+export type ExpenseList = z.infer<typeof ExpenseListSchema>;

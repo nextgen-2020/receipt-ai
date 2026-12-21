@@ -4,6 +4,7 @@ import type { Db } from './db';
 import { registerErrorHandler } from './errors';
 import { authPlugin } from './plugins/auth';
 import { authRoutes } from './routes/auth';
+import { expenseRoutes } from './routes/expenses';
 import { healthRoutes } from './routes/health';
 
 declare module 'fastify' {
@@ -33,5 +34,6 @@ export function buildApp(deps: AppDeps, opts: FastifyServerOptions = {}) {
 
   app.register(healthRoutes);
   app.register(authRoutes);
+  app.register(expenseRoutes);
   return app;
 }
